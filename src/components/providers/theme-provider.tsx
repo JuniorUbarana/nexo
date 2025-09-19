@@ -1,52 +1,69 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
 
-// Define o tipo para o contexto do tema
-type ThemeContextType = {
+type ThemeProviderProps = {
+  children: ReactNode
+  defaultTheme?: string
+  storageKey?: string
+}
+
+type ThemeProviderState = {
   theme: string
   setTheme: (theme: string) => void
 }
 
-// Cria o contexto com um valor padrão
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
+const initialState: ThemeProviderState = {
+  theme: 'system',
+  setTheme: () => null,
+}
 
-// Componente Provider que irá envolver nossa aplicação
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState('system') // 'light', 'dark', ou 'system'
+const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
 
-  useEffect(() => {
-    const storedTheme = localStorage.getItem('nexo-theme') || 'system'
-    setTheme(storedTheme)
-  }, [])
+export function ThemeProvider({
+  children,
+  defaultTheme = 'system',
+  storageKey = 'nexo-ui-theme',
+  ...props
+}: ThemeProviderProps) {
+  const [theme, setTheme] = useState(
+    () => (typeof window !== 'undefined' && localStorage.getItem(storageKey)) || defaultTheme
+  )
 
   useEffect(() => {
     const root = window.document.documentElement
     root.classList.remove('light', 'dark')
 
-    let systemTheme = 'light'
     if (theme === 'system') {
-      systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
+        .matches
+        ? 'dark'
+        : 'light'
+      root.classList.add(systemTheme)
+      return
     }
 
-    const currentTheme = theme === 'system' ? systemTheme : theme
-    root.classList.add(currentTheme)
-    
-    localStorage.setItem('nexo-theme', theme)
+    root.classList.add(theme)
   }, [theme])
 
+  const value = {
+    theme,
+    setTheme: (theme: string) => {
+      localStorage.setItem(storageKey, theme)
+      setTheme(theme)
+    },
+  }
+
   return (
-    <ThemeContext.Provider value={{ theme, setTheme }}>
+    <ThemeProviderContext.Provider {...props} value={value}>
       {children}
-    </ThemeContext.Provider>
+    </ThemeProviderContext.Provider>
   )
 }
 
-// Hook customizado para usar o contexto do tema facilmente
 export const useTheme = () => {
-  const context = useContext(ThemeContext)
-  if (context === undefined) {
+  const context = useContext(ThemeProviderContext)
+  if (context === undefined)
     throw new Error('useTheme must be used within a ThemeProvider')
-  }
   return context
 }

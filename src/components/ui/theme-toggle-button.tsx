@@ -1,34 +1,29 @@
+// src/components/ui/theme-toggle-button.tsx
 'use client'
 
+
+import { Moon, Sun } from 'lucide-react'
 import { useTheme } from '@/components/providers/theme-provider'
-import { Sun, Moon } from 'lucide-react' // Ícones para o botão
+import { useEffect, useState } from 'react'
 
 export function ThemeToggleButton() {
   const { theme, setTheme } = useTheme()
 
-  // Determina o tema atual, considerando a preferência do sistema
-  let currentTheme = theme
-  if (theme === 'system') {
-    currentTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  }
+  // Evita problemas de hidratação garantindo que o componente só renderize no cliente
+  const [isClient, setIsClient] = useState(false)
+  useEffect(() => setIsClient(true), [])
 
-  const toggleTheme = () => {
-    const newTheme = currentTheme === 'dark' ? 'light' : 'dark'
-    setTheme(newTheme)
-  }
+  if (!isClient) return null
 
-  // Instale os ícones com: npm install lucide-react
+  const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+
   return (
     <button
-      onClick={toggleTheme}
-      className="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-900"
-      aria-label="Toggle theme"
+      onClick={() => setTheme(isDarkMode ? 'light' : 'dark')}
+      className="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-900 transition-colors"
+      aria-label="Alternar tema"
     >
-      {currentTheme === 'dark' ? (
-        <Sun className="h-5 w-5" />
-      ) : (
-        <Moon className="h-5 w-5" />
-      )}
+      {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
     </button>
   )
 }

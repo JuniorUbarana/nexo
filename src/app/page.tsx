@@ -1,29 +1,29 @@
-import Link from 'next/link';
+// src/app/page.tsx
+import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
+import { Logo } from '@/components/ui/logo'
+import { LoginForm } from '@/components/auth/login-form'
 
-export default function HomePage() {
+export default async function HomePage() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (user) {
+    redirect('/dashboard')
+  }
+
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-6 text-center">
-      <div className="space-y-4 max-w-2xl">
-        <h1 className="text-5xl md:text-6xl font-extrabold text-gray-800 tracking-tight">
-          Bem-vindo ao <span className="text-blue-600">Nexo</span>
-        </h1>
-        <p className="text-lg md:text-xl text-gray-600">
-          A plataforma inteligente de caronas para servidores. Conecte-se com seus colegas, otimize suas rotas e transforme seu trajeto diário.
-        </p>
+    <div className="w-full flex-1 flex flex-col md:flex-row">
+      <div className="w-full md:w-1/2 flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-50 p-12 text-slate-600">
+        <div className="text-center">
+          <Logo className="h-24 w-24 mx-auto text-slate-600" />
+          <h1 className="mt-6 text-4xl font-bold tracking-tight">Seja bem-vindo(a) ao Nexo</h1>
+          <p className="mt-2 text-lg opacity-90">Sua plataforma de caronas do TRE-PB</p>
+        </div>
       </div>
-      <div className="mt-10 flex flex-col sm:flex-row gap-4">
-        <Link 
-          href="/login" 
-          className="px-8 py-3 font-semibold text-white bg-blue-600 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-transform transform hover:scale-105"
-        >
-          Entrar ou Cadastrar
-        </Link>
-        <button 
-          className="px-8 py-3 font-semibold text-blue-600 bg-transparent border-2 border-blue-600 rounded-lg hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all"
-        >
-          Saber Mais
-        </button>
+      <div className="w-full md:w-1/2 flex items-center justify-center p-6 md:p-12">
+        <LoginForm />
       </div>
-    </main>
+    </div>
   );
 }
