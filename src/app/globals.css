@@ -1,6 +1,9 @@
+/* Importa os estilos base, de componentes e utilitários do Tailwind v4 */
 @import "tailwindcss";
 
+/* Define a nossa camada de estilos de base ('base layer') */
 @layer base {
+  /* Variáveis de cor para o tema claro (padrão) */
   :root {
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
@@ -11,6 +14,7 @@
     --ring: 222.2 84% 4.9%;
   }
 
+  /* Variáveis de cor para quando a classe '.dark' estiver ativa */
   .dark {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
@@ -21,6 +25,7 @@
     --ring: 212.7 26.8% 83.9%;
   }
 
+  /* Aplica os estilos ao body usando CSS nativo com as nossas variáveis */
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));

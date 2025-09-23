@@ -1,4 +1,3 @@
-// src/components/perfil/avatar-uploader.tsx
 'use client'
 
 import { useState, useEffect } from 'react'
@@ -14,36 +13,50 @@ export function AvatarUploader({
   onUpload: (filePath: string) => void
 }) {
   const supabase = createClient()
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(profile.avatar_url)
+  // Este estado irá guardar SEMPRE um URL completo e renderizável.
+  const [displayUrl, setDisplayUrl] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
 
-  // Função para baixar a imagem do Supabase Storage
+  // CORREÇÃO DEFINITIVA: Este useEffect agora é a nossa "fonte da verdade" para a imagem.
+  // Ele é executado sempre que o perfil muda.
   useEffect(() => {
-    if (profile.avatar_url) {
-      const { data } = supabase.storage.from('avatars').getPublicUrl(profile.avatar_url)
-      setAvatarUrl(data.publicUrl)
+    const initialAvatarPath = profile.avatar_url;
+    let fullUrl = null;
+
+    if (initialAvatarPath) {
+      // Se for um URL completo (dos nossos dados de teste ou de um upload anterior), usa-o.
+      if (initialAvatarPath.startsWith('http')) {
+        fullUrl = initialAvatarPath;
+      } else {
+        // Se for um caminho relativo do Supabase, constrói o URL público.
+        fullUrl = supabase.storage.from('avatars').getPublicUrl(initialAvatarPath).data.publicUrl;
+      }
     }
+    // Atualiza o estado de exibição com o URL correto ou nulo.
+    setDisplayUrl(fullUrl);
+
   }, [profile.avatar_url, supabase.storage])
 
   const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     try {
       setUploading(true)
       if (!event.target.files || event.target.files.length === 0) {
-        throw new Error('Você precisa selecionar uma imagem para fazer upload.')
+        throw new Error('Você precisa de selecionar uma imagem para fazer o upload.')
       }
 
       const file = event.target.files[0]
       const fileExt = file.name.split('.').pop()
+      // O caminho relativo que será guardado na base de dados.
       const filePath = `${profile.id}/${Math.random()}.${fileExt}`
 
       const { error } = await supabase.storage.from('avatars').upload(filePath, file)
       if (error) throw error
 
-      // Dispara a função onUpload para notificar o formulário pai sobre o novo caminho do arquivo
+      // 1. Notifica o formulário pai sobre o novo CAMINHO RELATIVO para ser guardado.
       onUpload(filePath)
-      // Atualiza a URL do avatar para exibir a nova imagem
+      // 2. Constrói o URL PÚBLICO COMPLETO para exibição imediata.
       const { data } = supabase.storage.from('avatars').getPublicUrl(filePath)
-      setAvatarUrl(data.publicUrl)
+      setDisplayUrl(data.publicUrl)
 
     } catch (error) {
       if (error instanceof Error) {
@@ -56,14 +69,15 @@ export function AvatarUploader({
 
   return (
     <div className="flex flex-col items-center gap-4">
-      {avatarUrl ? (
+      {displayUrl ? (
         <Image
-          src={avatarUrl}
+          src={displayUrl}
           alt="Avatar"
-          className="rounded-full"
+          className="rounded-full object-cover w-32 h-32"
           width={128}
           height={128}
           priority
+          unoptimized
         />
       ) : (
         <div className="w-32 h-32 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center">

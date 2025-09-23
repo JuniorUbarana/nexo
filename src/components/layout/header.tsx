@@ -13,34 +13,28 @@ export async function Header() {
   let avatarSrc = 'https://placehold.co/40x40/E0E0E0/424242?text=N';
 
   if (user) {
-    const { data: profile } = await supabase.from('profiles').select('avatar_url').eq('id', user.id).single();
-    const userAvatarPath = profile?.avatar_url || null;
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('avatar_url')
+      .eq('id', user.id)
+      .single();
 
-    // --- LÓGICA CORRIGIDA E ROBUSTA PARA O HEADER ---
+    const userAvatarPath = profile?.avatar_url;
+
     if (userAvatarPath) {
-      // Se for um URL completo (dos nossos dados de teste), usa-o diretamente.
       if (userAvatarPath.startsWith('http')) {
         avatarSrc = userAvatarPath;
       } else {
-        // Se for um caminho do Supabase, constrói o URL completo.
         const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
         avatarSrc = `${supabaseUrl}/storage/v1/object/public/avatars/${userAvatarPath}`;
       }
     }
-    // Se não houver userAvatarPath, o placeholder definido acima será usado.
-    // --- FIM DA LÓGICA CORRIGIDA ---
   }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center px-3 justify-between">
+      <div className="container flex h-16 items-center justify-between">
         <Link href={user ? "/dashboard" : "/"} className="flex items-center gap-2">
-          {/*
-            A CORREÇÃO DEFINITIVA ESTÁ AQUI:
-            Passamos a className diretamente para o componente Logo.
-            - 'text-foreground' garante que a logo terá a cor principal do texto,
-              que já se adapta ao tema claro/escuro.
-          */}
           <Logo className="text-foreground" />
           <span className="text-xl font-bold hidden sm:inline">Nexo</span>
         </Link>
@@ -55,9 +49,8 @@ export async function Header() {
                     alt="Seu avatar" 
                     width={32} 
                     height={32} 
-                    className="rounded-full" 
-                    // CORREÇÃO: Adicionamos 'unoptimized' para o caso de o URL ser um SVG
-                    unoptimized 
+                    className="rounded-full"
+                    unoptimized
                   />
                 </button>
               }

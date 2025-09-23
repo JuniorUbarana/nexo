@@ -7,6 +7,7 @@ interface DropdownMenuProps {
   children: ReactNode
 }
 
+// CORREÇÃO: Usamos 'export function' para garantir que seja uma exportação nomeada.
 export function DropdownMenu({ trigger, children }: DropdownMenuProps) {
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -44,6 +45,7 @@ export function DropdownMenu({ trigger, children }: DropdownMenuProps) {
   )
 }
 
+// CORREÇÃO: Usamos 'export function' aqui também.
 export function DropdownMenuItem({ children }: { children: ReactNode }) {
   return (
     <div className="block px-4 py-2 text-sm text-foreground hover:bg-foreground/10" role="menuitem">

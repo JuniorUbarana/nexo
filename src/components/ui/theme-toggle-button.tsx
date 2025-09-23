@@ -1,29 +1,34 @@
-// src/components/ui/theme-toggle-button.tsx
 'use client'
 
-
+import * as React from 'react'
 import { Moon, Sun } from 'lucide-react'
-import { useTheme } from '@/components/providers/theme-provider'
-import { useEffect, useState } from 'react'
+import { useTheme } from 'next-themes'
 
 export function ThemeToggleButton() {
-  const { theme, setTheme } = useTheme()
+  const { setTheme, theme } = useTheme()
+  // Este estado garante que o componente só é renderizado no cliente, evitando erros.
+  const [mounted, setMounted] = React.useState(false)
 
-  // Evita problemas de hidratação garantindo que o componente só renderize no cliente
-  const [isClient, setIsClient] = useState(false)
-  useEffect(() => setIsClient(true), [])
+  React.useEffect(() => {
+    setMounted(true)
+  }, [])
 
-  if (!isClient) return null
-
-  const isDarkMode = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  // Se o componente ainda não montou no cliente, não renderizamos nada para evitar inconsistências.
+  if (!mounted) {
+    return null
+  }
 
   return (
     <button
-      onClick={() => setTheme(isDarkMode ? 'light' : 'dark')}
-      className="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-900 transition-colors"
+      onClick={() => (theme === 'dark' ? setTheme('light') : setTheme('dark'))}
+      className="inline-flex items-center justify-center p-2 rounded-full text-foreground/60 hover:text-foreground hover:bg-foreground/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       aria-label="Alternar tema"
     >
-      {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+      {theme === 'dark' ? (
+        <Sun className="h-5 w-5" />
+      ) : (
+        <Moon className="h-5 w-5" />
+      )}
     </button>
   )
 }
