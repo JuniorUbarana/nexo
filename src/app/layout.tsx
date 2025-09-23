@@ -26,7 +26,7 @@ export default function RootLayout({
           storageKey="nexo-ui-theme"
           >
           <Header />
-          <main className="flex-1">
+          <main className="flex-1 flex flex-col">
             {children}
           </main>
           <Footer />

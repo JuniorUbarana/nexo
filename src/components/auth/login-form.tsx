@@ -47,7 +47,7 @@ export function LoginForm() {
   return (
     <div className="w-full max-w-sm">
       <div className="text-left mb-8">
-        <h2 className="text-3xl font-bold text-gray-800 dark:text-white">
+        <h2 className="text-2xl font-bold text-gray-100 dark:text-white">
           Acessar sua conta
         </h2>
 
@@ -56,13 +56,13 @@ export function LoginForm() {
       <form onSubmit={handleLogin} className="space-y-4">
         <div>
           <label htmlFor="email" className="sr-only">Email</label>
-          <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="E-mail" className="block w-full px-4 py-2.5 text-foreground bg-transparent border border-input rounded-lg transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" />
+          <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="E-mail" className="block w-full px-4 py-2.5 text-white bg-transparent border border-input rounded-lg transition-colors file:border-0 file:bg-transparent file:text-xs file:font-medium placeholder:text-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" />
         </div>
         <div>
           <label htmlFor="password" className="sr-only">Senha</label>
-          <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="Senha" className="block w-full px-4 py-2.5 text-foreground bg-transparent border border-input rounded-lg transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" />
+          <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="Senha" className="block w-full px-4 py-2.5 text-white bg-transparent border border-input rounded-lg transition-colors file:border-0 file:bg-transparent file:text-xs file:font-medium placeholder:text-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" />
         </div>
-        <button type="submit" disabled={loading} className="inline-flex items-center justify-center w-full px-6 py-3 font-bold bg-primary text-primary-foreground rounded-lg shadow-sm transition-transform transform hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50 disabled:pointer-events-none">
+        <button type="submit" disabled={loading} className="inline-flex items-center justify-center w-full px-6 py-3 font-bold bg-primary text-primary-foreground rounded-base shadow-sm transition-transform transform hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50 disabled:pointer-events-none">
           {loading ? 'Entrando...' : 'Entrar'}
         </button>
       </form>

@@ -3,10 +3,11 @@ import { logout } from '@/app/auth/actions'
 
 export function LogoutButton() {
   return (
-    <form action={logout}>
+    <form action={logout} className="w-full">
       <button 
         type="submit"
-        className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+        // Estilo simplificado para parecer um item de menu
+        className="w-full text-left text-red-500 font-medium"
       >
         Sair
       </button>

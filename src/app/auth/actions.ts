@@ -15,5 +15,5 @@ export async function logout() {
   revalidatePath('/', 'layout')
   
   // Redireciona o usuário de volta para a página de login
-  redirect('/login')
+  redirect('/')
 }
